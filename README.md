@@ -1,354 +1,141 @@
 # API Busca
 
 [![CI](https://github.com/JaoVile/API_Busca/actions/workflows/ci.yml/badge.svg)](https://github.com/JaoVile/API_Busca/actions/workflows/ci.yml)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
+[![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](./Dockerfile)
 
-Multi-tenant SaaS que automatiza relatorios diarios: busca dados da API do provedor externo (gestao de veiculos), formata e envia via WhatsApp atraves do Quepasa. Opcionalmente, gera um **insight executivo via IA (Claude)** no topo de cada relatorio.
+[English](#-english) · [Português](#-português)
 
-## Requisitos do Sistema
+---
 
-- **Node.js** 18+ (recomendado 20+)
-- **Docker** e **Docker Compose** (para PostgreSQL e Quepasa)
-- **Git**
-- **npm** 9+
+## English
 
-## Instalacao Passo a Passo
+Multi-tenant REST API and dark-mode operations dashboard for automated daily reporting. It pulls data from a configurable external provider API, optionally adds an AI executive summary (Claude), encrypts tenant credentials with **AES-256-GCM**, persists history in **PostgreSQL/Prisma**, and delivers formatted reports via WhatsApp (**Quepasa**).
 
-### 1. Clonar o repositorio
+### Preview
+
+![API Busca demo flow — Login, Dashboard, and Swagger UI](./docs/screenshots/demo.gif)
+
+| Login & Registration | Operations Dashboard | Swagger / OpenAPI 3.0 |
+| :---: | :---: | :---: |
+| ![Login](./docs/screenshots/login.png) | ![Dashboard](./docs/screenshots/dashboard.png) | ![Swagger UI](./docs/screenshots/swagger.png) |
+
+### Architecture
+
+```mermaid
+flowchart LR
+    U[Dashboard / Client] -->|JWT Bearer| A[Express 5 REST API]
+    A -->|/api/docs| S[Swagger / OpenAPI 3.0]
+    A -->|AES-256-GCM Vault| P[(PostgreSQL + Prisma 7)]
+    C[node-cron Scheduler] --> J[Report Pipeline]
+    J --> P
+    J -->|Two-step auth| E[External Provider API]
+    J -.->|Optional summary| AI[Claude Haiku API]
+    J --> W[WhatsApp via Quepasa]
+```
+
+### API Endpoints
+
+Interactive docs available at **`/api/docs`** and raw OpenAPI 3.0.3 JSON at **`/api/openapi.json`**.
+
+| Method | Endpoint | Auth | Description |
+| :---: | :--- | :---: | :--- |
+| `GET` | `/api/health` | Public | Live service health check |
+| `POST` | `/api/auth/register` | Public | Register a new tenant and issue JWT |
+| `POST` | `/api/auth/login` | Public | Authenticate tenant and issue JWT |
+| `PUT` | `/api/credentials` | Bearer JWT | Create or partially update encrypted credentials & template |
+| `GET` | `/api/credentials/status` | Bearer JWT | Return configuration flags (secrets are never exposed) |
+| `DELETE` | `/api/credentials` | Bearer JWT | Remove stored credentials for the tenant |
+| `GET` | `/api/reports/last-status` | Bearer JWT | Fetch the latest report execution log |
+| `GET` | `/api/reports/history` | Bearer JWT | List execution history for the tenant |
+| `POST` | `/api/reports/trigger` | Bearer JWT | Queue a manual report execution asynchronously |
+
+### Quick Start (Local)
 
 ```bash
 git clone https://github.com/JaoVile/API_Busca.git
 cd API_Busca
-```
 
-### 2. Instalar dependencias
-
-```bash
-npm install
-```
-
-> O arquivo `.npmrc` ja contem `legacy-peer-deps=true` (necessario para Prisma 7 + ts-jest).
-
-### 3. Configurar variaveis de ambiente
-
-```bash
+npm ci
 cp .env.example .env
-```
+# Generate a 64-hex-char ENCRYPTION_KEY:
+# node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
-Edite o `.env`:
-
-```env
-PORT=3000
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/api_busca
-JWT_SECRET=troque_por_uma_chave_segura_aleatoria
-ENCRYPTION_KEY=gere_com_o_comando_abaixo
-```
-
-**Gerar ENCRYPTION_KEY (64 caracteres hex = 32 bytes AES-256):**
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-### 4. Subir o PostgreSQL via Docker
-
-```bash
-docker compose up -d
-```
-
-Isso sobe um container PostgreSQL na porta 5432.
-
-### 5. Executar migrations do Prisma
-
-```bash
-npx prisma migrate dev --config prisma/prisma.config.ts
-npx prisma generate --config prisma/prisma.config.ts
-```
-
-### 6. Iniciar o servidor de desenvolvimento
-
-```bash
+docker compose up -d db
+npx prisma migrate deploy
+npm run seed          # optional local demo data (blocked in production)
 npm run dev
 ```
 
-Acesse: **http://localhost:3000**
+Open `http://localhost:3000` (Dashboard) or `http://localhost:3000/api/docs` (Swagger UI).  
+Local demo credentials created by `npm run seed`: **`demo@apibusca.local` / `demo123456`**.
 
-### 7. Configurar o Quepasa (WhatsApp)
-
-O Quepasa e o servico que envia mensagens pelo WhatsApp. Voce precisa de uma instancia rodando.
-
-**Opcao A: Usar o Docker Compose do Quepasa**
+### Full Stack with Docker
 
 ```bash
-cd ../quepasa/docker
-docker compose up -d
+cp .env.example .env
+docker compose --profile full up --build
 ```
 
-**Opcao B: Usar uma imagem pronta**
+Default `docker compose up -d db` keeps starting only PostgreSQL 16 so local Node development stays fast.
+
+### Security & Testing
+
+- **Encryption at rest:** external tokens and passwords are encrypted with **AES-256-GCM** (`src/utils/encryption.ts`) and never returned by status endpoints.
+- **Multi-tenant isolation:** every credential and report route is scoped by the authenticated JWT `tenantId`.
+- **Production safety:** `prisma/seed.ts` refuses to run when `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`.
+- **Optional AI summary:** `src/services/ai/aiSummaryService.ts` runs with strict anti-hallucination prompting and degrades gracefully if `ANTHROPIC_API_KEY` is omitted.
+- **Automated tests & CI:** `npm test` runs **6 suites / 22 tests** (unit + integration, including `/api/openapi.json`, `/api/docs/`, and `/api/health`).
 
 ```bash
-docker run -d --name quepasa -p 31000:31000 codeleaks/quepasa:latest
+npx tsc --noEmit && npm run build && npm test
 ```
 
-Apos subir:
+---
 
-1. Acesse **http://localhost:31000**
-2. Crie uma conta ou faca login
-3. Escaneie o **QR Code** com o WhatsApp
-4. Copie o **Token do bot** gerado
+## Português
 
-### 8. Configurar credenciais no Dashboard
+API REST multi-tenant com dashboard dark-mode para automação de relatórios diários. Coleta dados de uma API externa configurável, gera opcionalmente um resumo executivo via IA (**Claude**), criptografa credenciais com **AES-256-GCM**, persiste histórico em **PostgreSQL/Prisma** e envia relatórios formatados no WhatsApp (**Quepasa**).
 
-1. Acesse **http://localhost:3000**
-2. Cadastre uma conta (nome da empresa + email + senha)
-3. Clique em **"+ Nova Empresa"**
-4. Preencha:
-   - **Token Provider**: gerado no menu Area Cliente > APIs > Gerenciar APIs do provedor
-   - **Usuario Provider**: usuario de integracao do provedor
-   - **Senha Provider**: senha do usuario de integracao
-   - **Token Quepasa**: token do bot copiado no passo 7
-   - **URL Quepasa**: `http://localhost:31000`
-   - **WhatsApp**: numero com DDI+DDD (ex: `5581999999999`)
-5. Clique em **"Testar Envio"** para validar
+### Arquitetura e Fluxo
 
-### 9. Personalizar a mensagem (opcional)
+- **Painel web (`public/`):** login/cadastro, indicador em tempo real de `/api/health`, atalho para o **Swagger (`/api/docs`)**, gestão de credenciais (com filtros opcionais de regional e cooperativa), editor de template com variáveis clicáveis e pré-visualização, disparo manual e histórico completo de execuções.
+- **Segurança:** isolamento por `tenantId` via JWT, segredos criptografados em repouso com **AES-256-GCM** (nunca expostos na API) e trava de produção no `prisma/seed.ts`.
+- **Infraestrutura e Qualidade:** `Dockerfile` multi-stage (`node:20-alpine`), `docker-compose.yml` com perfil opcional `--profile full`, OpenAPI 3.0.3 real e CI no GitHub Actions executando `tsc --noEmit` + **6 suítes / 22 testes** no Jest.
 
-1. No dashboard, clique no botao **"Editar Mensagem"** (laranja)
-2. Edite o template usando variaveis `{{nomeVariavel}}`
-3. Clique nas **tags azuis** para inserir variaveis no cursor
-4. Acompanhe a **pre-visualizacao** em tempo real
-5. Clique em **"Salvar Template"**
-
-**Variaveis disponiveis:**
-
-| Variavel | Descricao | Exemplo |
-|----------|-----------|---------|
-| `{{empresa}}` | Nome da empresa | Minha Empresa |
-| `{{data}}` | Data atual | 02/04/2026 |
-| `{{mesAno}}` | Mes e ano | abril 2026 |
-| `{{ativos}}` | Veiculos ativos | 1.250 |
-| `{{vendasHoje}}` | Vendas do dia | 5 |
-| `{{canceladosHoje}}` | Cancelamentos do dia | 2 |
-| `{{recebidoHoje}}` | Valor recebido hoje | R$ 15.000,00 |
-| `{{qtdRecebidoHoje}}` | Qtd boletos recebidos hoje | 10 |
-| `{{abertoHoje}}` | Valor em aberto hoje | R$ 8.000,00 |
-| `{{qtdAbertoHoje}}` | Qtd boletos abertos hoje | 6 |
-| `{{pctRecebidoHoje}}` | % recebido no dia | 65.2% |
-| `{{pctAbertoHoje}}` | % aberto no dia | 34.8% |
-| `{{totalDia}}` | Total financeiro do dia | R$ 23.000,00 |
-| `{{pagoMes}}` | Total recebido no mes | R$ 120.000,00 |
-| `{{qtdPagoMes}}` | Qtd boletos pagos no mes | 60 |
-| `{{abertoMes}}` | Total em aberto no mes | R$ 80.000,00 |
-| `{{qtdAbertoMes}}` | Qtd boletos abertos no mes | 40 |
-| `{{pctPagoMes}}` | % pago no mes | 60.0% |
-| `{{pctAbertoMes}}` | % aberto no mes | 40.0% |
-| `{{totalMes}}` | Total geral do mes | R$ 200.000,00 |
-| `{{qtdTotalMes}}` | Qtd total boletos no mes | 100 |
-
-## Comandos
+### Como rodar localmente
 
 ```bash
-npm run dev        # Servidor com hot-reload (nodemon + ts-node)
-npm run build      # Compila TypeScript para dist/
-npm start          # Roda versao compilada (producao)
-npm test           # Executa testes com Jest
+git clone https://github.com/JaoVile/API_Busca.git
+cd API_Busca
+
+npm ci
+cp .env.example .env
+# Gere uma ENCRYPTION_KEY de 64 caracteres hex:
+# node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+docker compose up -d db
+npx prisma migrate deploy
+npm run seed          # opcional: dados demo locais
+npm run dev
 ```
 
-**Prisma:**
+Acesse `http://localhost:3000` (painel) ou `http://localhost:3000/api/docs` (Swagger UI).  
+Credenciais demo locais: **`demo@apibusca.local` / `demo123456`**.
+
+Para subir **PostgreSQL + API + Dashboard** juntos via Docker:
 
 ```bash
-npx prisma migrate dev --config prisma/prisma.config.ts    # Aplicar migrations
-npx prisma generate --config prisma/prisma.config.ts       # Regenerar client
-npx prisma studio --config prisma/prisma.config.ts         # Interface visual do banco
+docker compose --profile full up --build
 ```
 
-## Arquitetura
+---
 
-```
-Request -> Express Routes -> Controllers -> Services -> Provider API / Quepasa API
-                                              |
-                                       PostgreSQL (Prisma)
-```
+## License
 
-**Fluxo do Relatorio:**
-
-1. **Trigger** — Cron job (18:00 BRT) ou botao manual no dashboard
-2. **Auth** — Descriptografa credenciais do tenant (AES-256-GCM)
-3. **Fetch** — 4 consultas paralelas na Provider via `Promise.allSettled`:
-   - `POST listar/veiculo { codigo_situacao: 1 }` -> total de ativos
-   - `POST listar/veiculo { data_cadastro: hoje }` -> vendas do dia
-   - `POST listar/alteracao-veiculos { data: hoje }` -> cancelamentos do dia
-   - `POST listar/boleto { mes_referente: MM/YYYY }` -> financeiro (pagos + abertos do mes)
-4. **Parse** — Aplica template customizavel com variaveis `{{...}}`, calcula percentuais, formata valores em pt-BR
-5. **IA (opcional)** — Gera um insight executivo via Claude e adiciona ao topo da mensagem (veja abaixo)
-6. **Dispatch** — Envia mensagem formatada via Quepasa (WhatsApp)
-7. **Log** — Registra resultado (SUCCESS / PARTIAL_FAILURE / FAILURE) no banco
-
-### Insight executivo com IA (Claude)
-
-Quando a variavel `ANTHROPIC_API_KEY` esta configurada, o pipeline pede ao modelo
-**`claude-haiku-4-5`** (tier rapido/barato) um resumo executivo de 1-2 frases
-destacando o que mais exige atencao no dia (inadimplencia, queda de vendas, pico
-de cancelamentos). O resultado entra no topo do relatorio:
-
-```
-🧠 Análise do dia
-Inadimplência do mês acima de 40%, com 40 boletos em aberto — atenção à cobrança.
-
-📊 Relatório Diário — Minha Empresa
-...
-```
-
-Decisoes de projeto (`src/services/ai/aiSummaryService.ts`):
-
-- **Recurso opcional, nunca bloqueante.** Sem `ANTHROPIC_API_KEY`, ou se a chamada
-  falhar/exceder o timeout (15s), a funcao retorna `null` e o relatorio segue sem o resumo.
-- **Anti-alucinacao.** O prompt (versionado em `EXECUTIVE_SUMMARY_PROMPT_V1`) instrui o
-  modelo a usar **somente** os numeros fornecidos — nunca inventar dados ou tendencias.
-- **Custo controlado.** Modelo barato + `max_tokens` baixo; roda uma vez por relatorio.
-
-**Dados diarios vs mensais:**
-
-Os dados financeiros do dia sao extraidos da mesma consulta mensal (`mes_referente`), comparando `data_pagamento` (para recebidos) e `data_vencimento` (para abertos) com a data atual. Isso evita chamadas de API adicionais.
-
-## Endpoints da API
-
-### Publicos
-
-| Metodo | Rota | Descricao |
-|--------|------|-----------|
-| POST | `/api/auth/register` | Cadastro de tenant |
-| POST | `/api/auth/login` | Login (retorna JWT) |
-| GET | `/api/health` | Health check |
-
-### Protegidos (Bearer Token)
-
-| Metodo | Rota | Descricao |
-|--------|------|-----------|
-| PUT | `/api/credentials` | Salvar/atualizar credenciais e template |
-| GET | `/api/credentials/status` | Status das credenciais (inclui template) |
-| DELETE | `/api/credentials` | Remover credenciais |
-| POST | `/api/reports/trigger` | Disparar relatorio manual |
-| GET | `/api/reports/last-status` | Ultimo relatorio |
-| GET | `/api/reports/history` | Historico de envios |
-
-### Exemplos com curl
-
-```bash
-# Cadastrar
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"companyName":"Minha Empresa","email":"admin@empresa.com","password":"123456"}'
-
-# Login
-curl -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@empresa.com","password":"123456"}'
-
-# Salvar credenciais (usar token do login)
-curl -X PUT http://localhost:3000/api/credentials \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer SEU_TOKEN_JWT" \
-  -d '{
-    "providerToken":"token_do_provedor",
-    "providerUser":"usuario",
-    "providerPass":"senha",
-    "quepasaToken":"token_do_bot",
-    "quepasaBaseUrl":"http://localhost:31000",
-    "whatsappNumber":"5511999999999"
-  }'
-
-# Salvar template customizado
-curl -X PUT http://localhost:3000/api/credentials \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer SEU_TOKEN_JWT" \
-  -d '{"messageTemplate":"📊 {{empresa}} — {{data}}\nAtivos: {{ativos}}\nRecebido: {{pagoMes}} ({{pctPagoMes}})"}'
-
-# Disparar relatorio
-curl -X POST http://localhost:3000/api/reports/trigger \
-  -H "Authorization: Bearer SEU_TOKEN_JWT"
-```
-
-## Exemplo de Mensagem (template padrao)
-
-```
-📊 Relatório Diário — Minha Empresa
-📅 02/04/2026
-
-🚗 Resumo do Dia
-  • Ativos: 7.830
-  • Vendas hoje: 10
-  • Cancelados hoje: 4
-
-📋 Financeiro do Dia
-  • Recebido: R$ 15.000,00 (10 boletos) — 65.2%
-  • Em aberto: R$ 8.000,00 (6 boletos) — 34.8%
-
-💰 Resumo do mês — abril 2026
-  • Total recebido: R$ 120.000,00 (60 boletos) — 60.0%
-  • Total em aberto: R$ 80.000,00 (40 boletos) — 40.0%
-  • Total geral: R$ 200.000,00 (100 boletos)
-```
-
-## Estrutura de Pastas
-
-```
-src/
-  controllers/       # Controladores Express
-  database/          # Prisma client
-  jobs/              # Scheduler (cron) e pipeline de relatorio
-  middlewares/       # Auth JWT middleware
-  routes/            # Rotas Express
-  services/          # Logica de negocio
-    provider/          # Integracao Provider (auth, veiculos, boletos, cancelamentos)
-    quepasa/         # Envio WhatsApp
-  utils/             # Encryption, date helpers
-  config/            # Validacao de env vars
-public/
-  index.html         # Login / Cadastro
-  dashboard.html     # Painel principal (com editor de template)
-  css/               # Estilos
-  js/                # Scripts do frontend
-prisma/
-  schema.prisma      # Schema do banco
-  prisma.config.ts   # Config Prisma 7 (datasource URL)
-tests/
-  unit/              # Testes unitarios
-  integration/       # Testes de integracao
-```
-
-## Banco de Dados
-
-3 modelos no PostgreSQL via Prisma 7:
-
-- **Tenant** — Empresa cadastrada (id, email, senha hash)
-- **TenantCredentials** — Tokens criptografados (AES-256-GCM), template de mensagem, 1:1 com Tenant
-- **ReportLog** — Historico de envios (status, mensagem, erro) 1:N com Tenant
-
-## Seguranca
-
-- Senhas: **bcryptjs** com 12 rounds de salt
-- Tokens: **AES-256-GCM** com IV unico por criptografia
-- Autenticacao: **JWT** com expiracao de 7 dias
-- Isolamento: cada tenant so acessa suas proprias credenciais
-
-## Requisitos Implementados
-
-- [x] RF01 — Cadastro de Tenant com UUID unico
-- [x] RF02 — Configuracao de credenciais (Provider + Quepasa + WhatsApp)
-- [x] RF03 — Coleta de veiculos ativos
-- [x] RF04 — Vendas do dia (veiculos cadastrados hoje)
-- [x] RF05 — Cancelamentos do dia (alteracoes para status CANCELADO)
-- [x] RF06 — Financeiro do mes atual (boletos pagos + abertos via mes_referente, com dados diarios)
-- [x] RF07 — Mensagem formatada com template customizavel e variaveis
-- [x] RF08 — Envio via Quepasa (WhatsApp)
-- [x] RNF01 — Isolamento de credenciais com criptografia
-- [x] RNF02 — Job scheduler (cron 18:00 BRT)
-- [x] RNF03 — Interface minimalista (dark theme) com editor de mensagem
-- [x] RNF04 — Log de erros por envio
-- [x] RN01 — Boletos filtrados por mes_referente (somente mes corrente)
-
-## Stack
-
-Node.js | Express 5 | TypeScript | PostgreSQL | Prisma 7 | JWT | AES-256-GCM | node-cron | Axios | Jest | Claude (Anthropic SDK)
+Released under the [MIT License](./LICENSE).

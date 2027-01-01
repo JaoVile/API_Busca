@@ -14,62 +14,115 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      padding: 1.25rem;
       background-image:
-        radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, rgba(16,185,129,0.06) 0%, transparent 50%);
+        radial-gradient(ellipse at 20% 25%, rgba(59,130,246,0.10) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(16,185,129,0.08) 0%, transparent 50%);
     }
 
     .login-card {
       background: #111827;
       border: 1px solid #1e293b;
       border-radius: 16px;
-      padding: 2.5rem 2rem;
+      padding: 2.25rem 2rem 1.75rem;
       width: 100%;
-      max-width: 420px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      max-width: 440px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 0.5rem;
+    }
+
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #94a3b8;
+      background: #0a0f1e;
+      border: 1px solid #1e293b;
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+    }
+    .health-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .health-pill.ok { color: #34d399; border-color: rgba(16,185,129,0.3); }
+    .health-pill.ok .health-dot { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.7); }
+    .health-pill.err { color: #f87171; border-color: rgba(248,113,113,0.3); }
+    .health-pill.err .health-dot { background: #ef4444; }
+
+    .docs-link {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #60a5fa;
+      text-decoration: none;
+      border: 1px solid rgba(59,130,246,0.3);
+      background: rgba(59,130,246,0.08);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .docs-link:hover {
+      background: rgba(59,130,246,0.18);
+      border-color: rgba(59,130,246,0.55);
     }
 
     .logo {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 1.75rem;
     }
     .logo h1 {
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       font-weight: 700;
-      background: linear-gradient(135deg, #3b82f6, #10b981);
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #60a5fa, #34d399);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
     .logo p {
-      color: #64748b;
-      font-size: 0.85rem;
-      margin-top: 0.3rem;
+      color: #94a3b8;
+      font-size: 0.86rem;
+      margin-top: 0.35rem;
+      line-height: 1.4;
     }
 
     /* Tabs */
     .tabs {
       display: flex;
       background: #0a0f1e;
-      border-radius: 8px;
-      padding: 3px;
-      margin-bottom: 1.5rem;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 1.4rem;
     }
     .tabs button {
       flex: 1;
-      padding: 0.6rem;
+      padding: 0.58rem;
       border: none;
-      border-radius: 6px;
+      border-radius: 7px;
       background: transparent;
-      color: #64748b;
+      color: #94a3b8;
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.18s;
     }
+    .tabs button:hover { color: #e2e8f0; }
     .tabs button.active {
       background: #1e293b;
-      color: #e2e8f0;
+      color: #f8fafc;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
     }
 
     /* Form */
@@ -82,38 +135,38 @@
     }
     input {
       width: 100%;
-      padding: 0.7rem 0.9rem;
-      margin-bottom: 0.85rem;
+      padding: 0.72rem 0.9rem;
+      margin-bottom: 0.9rem;
       border-radius: 8px;
       border: 1px solid #1e293b;
       background: #0a0f1e;
-      color: #e2e8f0;
+      color: #f1f5f9;
       font-size: 0.92rem;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     input:focus {
       outline: none;
       border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
     }
     input::placeholder { color: #475569; }
 
     .btn-primary {
       width: 100%;
-      padding: 0.75rem;
+      padding: 0.78rem;
       border: none;
       border-radius: 8px;
       background: linear-gradient(135deg, #3b82f6, #2563eb);
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 0.5rem;
+      margin-top: 0.35rem;
       transition: opacity 0.2s, transform 0.1s;
     }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-primary:active { transform: scale(0.98); }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-green {
       background: linear-gradient(135deg, #059669, #047857);
@@ -121,60 +174,76 @@
 
     .msg {
       text-align: center;
-      margin-top: 1rem;
-      font-size: 0.85rem;
+      margin-top: 0.95rem;
+      font-size: 0.84rem;
       min-height: 1.2rem;
       color: #f87171;
+      line-height: 1.4;
     }
+    .msg.ok { color: #34d399; }
 
     .hidden { display: none; }
 
     .footer {
       text-align: center;
-      margin-top: 1.5rem;
+      margin-top: 1.4rem;
       padding-top: 1rem;
       border-top: 1px solid #1e293b;
-      color: #475569;
+      color: #64748b;
       font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
     }
+    .footer a { color: #94a3b8; text-decoration: none; }
+    .footer a:hover { color: #e2e8f0; text-decoration: underline; }
   </style>
 </head>
 <body>
-  <div class="login-card">
-    <div class="logo">
-      <h1>API Busca</h1>
-      <p>Automacao de relatorios Provider + WhatsApp</p>
+  <main class="login-card">
+    <div class="top-meta">
+      <span class="health-pill" id="health-pill" title="Status em tempo real de /api/health">
+        <span class="health-dot"></span>
+        <span id="health-text">Verificando API…</span>
+      </span>
+      <a class="docs-link" href="/api/docs/" target="_blank" rel="noopener">Swagger / API Docs ↗</a>
     </div>
 
-    <div class="tabs">
-      <button class="active" onclick="showTab('login')">Entrar</button>
-      <button onclick="showTab('register')">Cadastrar</button>
+    <div class="logo">
+      <h1>API Busca</h1>
+      <p>Automação de relatórios diários com criptografia AES-256-GCM, resumo via IA e envio no WhatsApp</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" class="active" onclick="showTab('login')">Entrar</button>
+      <button type="button" role="tab" aria-selected="false" onclick="showTab('register')">Cadastrar</button>
     </div>
 
     <form id="login-form" onsubmit="handleLogin(event)">
-      <label for="login-email">Email</label>
-      <input type="email" id="login-email" placeholder="seu@email.com" required />
+      <label for="login-email">E-mail</label>
+      <input type="email" id="login-email" placeholder="demo@apibusca.local" autocomplete="email" required />
       <label for="login-pass">Senha</label>
-      <input type="password" id="login-pass" placeholder="Sua senha" required />
-      <button type="submit" class="btn-primary">Entrar</button>
+      <input type="password" id="login-pass" placeholder="Sua senha" autocomplete="current-password" required />
+      <button type="submit" id="login-btn" class="btn-primary">Entrar</button>
     </form>
 
     <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
       <label for="reg-company">Nome da Empresa</label>
-      <input type="text" id="reg-company" placeholder="Ex: Minha Associacao" required />
-      <label for="reg-email">Email</label>
-      <input type="email" id="reg-email" placeholder="contato@empresa.com" required />
+      <input type="text" id="reg-company" placeholder="Ex.: Minha Empresa Ltda" autocomplete="organization" required />
+      <label for="reg-email">E-mail</label>
+      <input type="email" id="reg-email" placeholder="contato@empresa.com" autocomplete="email" required />
       <label for="reg-pass">Senha</label>
-      <input type="password" id="reg-pass" placeholder="Minimo 6 caracteres" minlength="6" required />
-      <button type="submit" class="btn-primary btn-green">Criar Conta</button>
+      <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="new-password" required />
+      <button type="submit" id="register-btn" class="btn-primary btn-green">Criar Conta</button>
     </form>
 
-    <p class="msg" id="message"></p>
+    <p class="msg" id="message" role="alert"></p>
 
     <div class="footer">
-      Multi-tenant SaaS &mdash; Dados criptografados com AES-256-GCM
+      <span>Multi-tenant SaaS · JWT · PostgreSQL/Prisma · AES-256-GCM</span>
+      <span>Spec OpenAPI: <a href="/api/openapi.json" target="_blank" rel="noopener">/api/openapi.json</a></span>
     </div>
-  </div>
+  </main>
 
   <script src="/js/auth.js"></script>
 </body>

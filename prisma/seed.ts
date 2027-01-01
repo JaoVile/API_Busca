@@ -35,16 +35,18 @@ async function main() {
   });
 
   const sampleTemplate = [
-    '📊 Relatório Diário — {{empresa}}',
+    '📊 *Relatório Diário — {{empresa}}*',
     '📅 {{data}}',
     '',
-    '🚗 Resumo do Dia',
+    '🚗 *Resumo do Dia*',
     '  • Ativos: {{ativos}}',
-    '  • Vendas hoje: {{vendas}}',
-    '  • Cancelados hoje: {{cancelados}}',
+    '  • Vendas hoje: {{vendasHoje}}',
+    '  • Cancelados hoje: {{canceladosHoje}}',
     '',
-    '📋 Financeiro do Dia',
-    '  • Recebido: {{pagoDia}} ({{pctPagoDia}})',
+    '📋 *Financeiro Hoje*',
+    '  • Recebido: {{recebidoHoje}} ({{qtdRecebidoHoje}} boletos) — {{pctRecebidoHoje}}',
+    '  • Em aberto: {{abertoHoje}} ({{qtdAbertoHoje}} boletos) — {{pctAbertoHoje}}',
+    '  • Total: {{totalDia}} ({{qtdTotalDia}} boletos)',
   ].join('\n');
 
   await prisma.tenantCredentials.upsert({
