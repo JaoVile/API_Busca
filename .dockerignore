@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+tests
+coverage
+*.log
+npm-debug.log*
+.github
+README.md
+LICENSE
