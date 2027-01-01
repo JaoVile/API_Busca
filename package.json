@@ -1,8 +1,8 @@
 {
   "name": "api_busca",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Multi-tenant REST API for automated daily reporting with AES-256-GCM encrypted credentials, PostgreSQL/Prisma, JWT auth, Express/TypeScript and WhatsApp delivery.",
+  "main": "dist/server.js",
   "directories": {
     "test": "tests"
   },
@@ -15,7 +15,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.107.0",

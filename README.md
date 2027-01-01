@@ -196,7 +196,7 @@ de cancelamentos). O resultado entra no topo do relatorio:
 🧠 Análise do dia
 Inadimplência do mês acima de 40%, com 40 boletos em aberto — atenção à cobrança.
 
-📊 Relatório Diário — Atomos
+📊 Relatório Diário — Minha Empresa
 ...
 ```
 
@@ -273,7 +273,7 @@ curl -X POST http://localhost:3000/api/reports/trigger \
 ## Exemplo de Mensagem (template padrao)
 
 ```
-📊 Relatório Diário — Atomos
+📊 Relatório Diário — Minha Empresa
 📅 02/04/2026
 
 🚗 Resumo do Dia
