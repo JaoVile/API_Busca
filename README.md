@@ -1,6 +1,6 @@
 # API Busca
 
-[![CI](https://github.com/JaoVile/API_Busca/actions/workflows/ci.yml/badge.svg)](https://github.com/JaoVile/API_Busca/actions/workflows/ci.yml)
+[![CI](https://github.com/JaoVile/api-busca/actions/workflows/ci.yml/badge.svg)](https://github.com/JaoVile/api-busca/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -58,8 +58,8 @@ Interactive docs available at **`/api/docs`** and raw OpenAPI 3.0.3 JSON at **`/
 ### Quick Start (Local)
 
 ```bash
-git clone https://github.com/JaoVile/API_Busca.git
-cd API_Busca
+git clone https://github.com/JaoVile/api-busca.git
+cd api-busca
 
 npm ci
 cp .env.example .env
@@ -111,8 +111,8 @@ API REST multi-tenant com dashboard dark-mode para automação de relatórios di
 ### Como rodar localmente
 
 ```bash
-git clone https://github.com/JaoVile/API_Busca.git
-cd API_Busca
+git clone https://github.com/JaoVile/api-busca.git
+cd api-busca
 
 npm ci
 cp .env.example .env
